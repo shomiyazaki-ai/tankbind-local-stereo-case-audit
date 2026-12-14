@@ -4,7 +4,7 @@
 
 This record checks whether five preselected tetrahedral carbon centers in two public PoseBusters test fixtures retain their local orientation when coordinates from the `tankbind` SDFs are compared with the corresponding crystal SDFs **on the same crystal-derived molecular graph and with predetermined atom mappings**. It uses a signed determinant of three ordered heavy-atom neighbor vectors, checks the sign against an SDF text-coordinate rounding envelope, and compares the classifications with RDKit's 3D-based stereochemistry assignment. All five selected centers are **PRESERVED** in both comparisons. These are two fixed cases, not independent statistical samples; no general inference about TankBind's stereochemical accuracy is warranted.
 
-**Record type:** reproducible fixed-case software/technical record · **Version:** `v1.0.0` · **Author:** Sho Miyazaki · **Affiliation:** Independent researcher, Tokyo, Japan. This repository is not a peer-reviewed research article.
+**Record type:** reproducible fixed-case software/technical record · **Archived record version:** `v1.0.0` · **Author:** Sho Miyazaki · **Affiliation:** Independent researcher, Tokyo, Japan. This repository is not a peer-reviewed research article.
 
 ## Scope and results
 
@@ -17,9 +17,32 @@ For all five centers, the signed determinant and RDKit classifications agree and
 
 ## Relationship to the published PoseBusters results
 
-The [PoseBusters paper's published results table](https://zenodo.org/records/8278563/files/posebusters_paper_results.csv?download=1), when filtered to `dataset=astex`, `method=tankbind`, `post-processing=none`, reports `sp3_stereochemistry_preserved=False` for `1MMV_3AR` and `True` for `1Q1G_MTI`. Here, the **specific 3AR CA center** is classified as locally `PRESERVED` after mapping TankBind coordinates onto the crystal-derived graph. **These are not demonstrated to be the same measurement.** The published table's underlying result-generating SDF files have not been shown to be byte-identical to the fixed test fixtures, nor has the original PoseBusters verdict been rerun. The original SDFs also differ in some formal-charge and/or bond-order assignments. The reason for the different 3AR labels remains **undetermined**. **We do not claim a PoseBusters error, a TankBind bug, or resolution of a discrepancy.** See [`provenance/inputs_manifest.md`](provenance/inputs_manifest.md) for the exact filters, data provenance, chemical-graph differences and atom mapping.
+The [PoseBusters paper's published results table](https://zenodo.org/records/8278563/files/posebusters_paper_results.csv?download=1), when filtered to `dataset=astex`, `method=tankbind`, `post-processing=none`, reports `sp3_stereochemistry_preserved=False` for `1MMV_3AR` and `True` for `1Q1G_MTI`. Here, the **specific 3AR CA center** is classified as locally `PRESERVED` after mapping TankBind coordinates onto the crystal-derived graph. **These are not demonstrated to be the same measurement.** The published table's underlying result-generating SDF files have not been shown to be byte-identical to the fixed test fixtures, nor has the historical PoseBusters verdict been reproduced. See the post-release follow-up below for a later identity-module check on the fixed fixtures. The raw fixed-fixture SDFs also differ in some formal-charge and/or bond-order assignments. The reason for the different 3AR labels remains **undetermined**. **We do not claim a PoseBusters error, a TankBind bug, or resolution of a discrepancy.** See [`provenance/inputs_manifest.md`](provenance/inputs_manifest.md) for the exact filters, data provenance, chemical-graph differences and atom mapping.
 
-## Reproduce this fixed case
+## Post-release follow-up: provenance of the 3AR result (14 December 2026)
+
+Saved execution records from a subsequent, bounded investigation document checks of the crystal and TankBind SDF pairs in the [same pinned PoseBusters fixture tree](https://github.com/maabuu/posebusters/tree/1dd61e568d4507b5ab5579e161806447bca3b859/tests/conftest), using the installed PoseBusters 0.7.0 identity module (Python 3.13.1, RDKit 2026.09.1). Each raw SDF was loaded separately with `Chem.MolFromMolFile(path, sanitize=False, removeHs=False)`; the check was `check_identity(mol_pred, mol_true, inchi_options="w")["results"]`. This was an identity-module check, not an end-to-end benchmark rerun. The recorded input SHA-256 values were verified against the pinned fixtures.
+
+| Case | Dataset (CSV) | Published `sp3_stereochemistry_preserved` | Fixed-fixture `stereo_sp3` | Fixed-fixture `stereo_tetrahedral` |
+| --- | --- | --- | --- | --- |
+| `1MMV_3AR` | `astex` | False | True | True |
+| `1Q1G_MTI` | `astex` | True | True | True |
+| `6YR2_T1C` | `posebuster` | False | False | False |
+
+The published rows are selected from the linked paper CSV by `method=tankbind`, `post-processing=none`, and the indicated dataset, PDB ID and CCD ID. Both standardized InChI strings were identical within each of the 3AR and MTI pairs; for T1C, the `/t` layer differed. The `stereo_tetrahedral` result combines agreement in the `/t`, `/m` and `/s` layers. A limited reimplementation of the main standardization and layer-comparison steps from the [initial public implementation](https://github.com/maabuu/posebusters/blob/fbe5a34ee7637571072550b544977ecd9aca8425/posebusters/modules/identity.py), run with RDKit 2026.09.1, produced the same InChI strings as the installed identity module for these three pairs. It did not reproduce the complete official validity checks, logging or exception handling, and was not a reconstruction of the historical dependency environment.
+
+The 3AR identity-module result agrees in classification with the local preservation result in the original technical record, although the two checks are not equivalent measurements. The observed methodological differences alone did not explain the published `False` value for the tested fixtures and environment. The exact prediction and reference selection used for the published row, historical software and dependency versions, and mapping from historical evaluation outputs to the published CSV remain unverified. The historical 3AR result has therefore **not** been reproduced or shown to be erroneous.
+
+A provenance inquiry and one follow-up were posted in [PoseBusters Issue #105](https://github.com/maabuu/posebusters/issues/105). As of 14 December 2026, no substantive reply had been received; this does not establish that the requested materials no longer exist. The historical cause remains unresolved, and no further active investigation is planned without new primary evidence.
+
+For input verification, the four 3AR/MTI checksums are in [`provenance/inputs_manifest.md`](provenance/inputs_manifest.md). The additional T1C files are linked below (SHA-256):
+
+- [`6YR2_T1C_crystal.sdf`](https://raw.githubusercontent.com/maabuu/posebusters/1dd61e568d4507b5ab5579e161806447bca3b859/tests/conftest/6YR2_T1C/6YR2_T1C_crystal.sdf): `7b3131242fb9bde95e618745a1d2c32779f2ff675fd1e93e1d23b590fa2de41c`
+- [`6YR2_T1C_tankbind.sdf`](https://raw.githubusercontent.com/maabuu/posebusters/1dd61e568d4507b5ab5579e161806447bca3b859/tests/conftest/6YR2_T1C/6YR2_T1C_tankbind.sdf): `16266800b7455f373789eabe662984048302c03774da5ee5d91a72ebca6cbce6`
+
+This dated note is a post-release documentation addendum to the repository's `main` branch, not part of the [archived v1.0.0 release](https://github.com/shomiyazaki-ai/tankbind-local-stereo-case-audit/releases/tag/v1.0.0). It does not change the original two-case, five-center analysis, its results or conclusions. No general TankBind performance or PoseBusters error claim is made.
+
+## Reproduce the archived two-case local analysis
 
 The four input SDFs are **not redistributed** here. Retrieve their exact files from the immutable PoseBusters commit and verify SHA-256 hashes using the source URLs and checksum table in [`provenance/inputs_manifest.md`](provenance/inputs_manifest.md). Two RCSB CCD CIF snapshots were consulted to validate chemical labels; the analysis scripts themselves need only the four SDFs. CCD downloads and audited snapshot hashes are also recorded there.
 
@@ -47,11 +70,11 @@ The Milestone 7 control script is **a later consolidated reconstruction**, not t
 
 ## Interpretation and limits
 
-- All results concern **two fixed cases, five selected centers, fixed local mapping and a common crystal-derived graph**; they do not evaluate all stereocenters in all predictions or the model's error rate.
+- The archived v1.0.0 local analysis concerns **two fixed cases, five selected centers, fixed local mapping and a common crystal-derived graph**; it does not evaluate all stereocenters in all predictions or the model's error rate.
 - The raw crystal and TankBind SDFs are not identical in their original chemical representations. The analysis intentionally preserves the crystal **graph** while substituting mapped predicted **coordinates**; it does **not** reproduce the original PoseBusters chemical-identity or whole-molecule verdict.
 - RDKit and signed-determinant checks share the same coordinates, local mapping and reference graph. They are two computational cross-checks, **not independent chemical experiments**.
 - The floating-point interval implementation in the original script is not a general-purpose rigorously outward-rounded interval package. For **these fixed coordinates**, a separate decimal-arithmetic audit verified sign stability.
-- No cause analysis of the published 3AR `False` entry, new docking predictions, further cases, or general claims are made.
+- The archived v1.0.0 analysis did not investigate the cause of the published 3AR `False` entry or include new docking predictions, further cases, or general claims. The subsequent limited investigation is documented separately above.
 
 ## Sources, attribution, validation and reuse
 
